@@ -21,29 +21,33 @@
             style="@style/TituloPrincipal"
             android:layout_marginBottom="24dp" />
 
+        <!-- Campo Nombre con límite exacto de Django (100 caracteres) -->
+
         <EditText
             android:id="@+id/etNombre"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nombre"
+            android:hint="Nombre (max. 100 caracteres)"
             android:textColorHint="@color/gris"
             android:inputType="textPersonName|textCapWords"
+            android:maxLength="100"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/input_fondo"
             android:textColor="@color/texto_principal"
             android:layout_marginBottom="16dp" />
 
-
+        <!-- Campo Apellido con límite exacto de Django (100 caracteres) -->
         <EditText
             android:id="@+id/etApellido"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Apellido"
+            android:hint="Apellido (max. 100 caracteres)"
             android:textColorHint="@color/gris"
             android:inputType="textPersonName|textCapWords"
+            android:maxLength="100"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/input_fondo"
@@ -56,9 +60,10 @@
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Correo electrónico"
+            android:hint="Correo electrónico (max. 254 caracteres)"
             android:textColorHint="@color/gris"
             android:inputType="textEmailAddress"
+            android:maxLength="254"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/input_fondo"

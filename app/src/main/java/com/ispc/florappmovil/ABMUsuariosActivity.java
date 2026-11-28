@@ -2,7 +2,7 @@ package com.ispc.florappmovil;
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -95,18 +95,60 @@ public class ABMUsuariosActivity extends AppCompatActivity {
         String email = etEmail.getText().toString().trim();
         String contrasena = etContrasena.getText().toString().trim();
 
-        if (nombre.isEmpty() || apellido.isEmpty() || email.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos obligatorios", Toast.LENGTH_SHORT).show();
+        // 1\. Validaciones de presencia
+
+        if (nombre.isEmpty()) {
+            etNombre.setError("El nombre es obligatorio");
+            etNombre.requestFocus();
+            return;
+        }
+        if (apellido.isEmpty()) {
+            etApellido.setError("El apellido es obligatorio");
+            etApellido.requestFocus();
+            return;
+        }
+        if (email.isEmpty()) {
+            etEmail.setError("El correo electronico es obligatorio");
+            etEmail.requestFocus();
             return;
         }
 
-        if ("CREAR".equals(modo) && contrasena.isEmpty()) {
-            Toast.makeText(this, "La contraseña es obligatoria para un nuevo usuario", Toast.LENGTH_SHORT).show();
+        // 2\. Límites y formato según Django models.py y serializers.py
+        if (nombre.length() >100) {
+            etNombre.setError("El nombre no puede superar los 100 caracteres");
+            etNombre.requestFocus();
+            return;
+        }
+        if (apellido.length() > 100) {
+            etApellido.setError("El apellido no puede superar los 100 caracteres");
+            etApellido.requestFocus();
+            return;
+        }
+        if (etEmail.length() > 254 || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Ingrese un correo electronico valido (maximo 254 caracteres)");
+            etEmail.requestFocus();
             return;
         }
 
+        // 3\. Reglas de contraseña
+        if ("CREAR".equals(modo)) {
+            if (contrasena.isEmpty()) {
+                etContrasena.setError("La contraseña es obligatoria para un nuevo usuario");
+                etContrasena.requestFocus();
+                return;
+            }
+            if (contrasena.length() < 8) {
+                etContrasena.setError("La contraseña debe contener al menos 8 caracteres");
+                etContrasena.requestFocus();
+                return;
+            }
+        } else if (!contrasena.isEmpty() && contrasena.length() < 8) {
+            etContrasena.setError("Si modifica la contraseña, debe tener al menos 8 caracteres");
+            etContrasena.requestFocus();
+            return;
+        }
         if (listaRolesId.isEmpty() || spinnerRoles.getSelectedItemPosition() < 0) {
-            Toast.makeText(this, "Selecciona un tipo de perfil válido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Selecciona un tipo de perfil valido", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -115,8 +157,9 @@ public class ABMUsuariosActivity extends AppCompatActivity {
 
         enviarUsuarioBackend(nombre, apellido, email, contrasena, rolIdSeleccionado, session.obtenerToken());
     }
-
     private void enviarUsuarioBackend(String nombre, String apellido, String email, String contrasena, int rolId, String token) {
+        btnGuardar.setEnabled(false);
+
         new Thread(() -> {
             try {
                 String urlStr = RetrofitClient.getBaseUrl() + "api/usuarios/";
@@ -150,6 +193,7 @@ public class ABMUsuariosActivity extends AppCompatActivity {
 
                 int code = conn.getResponseCode();
                 runOnUiThread(() -> {
+                    btnGuardar.setEnabled(true);
                     if (code == 200 || code == 201) {
                         Toast.makeText(this, "¡Usuario guardado correctamente!", Toast.LENGTH_SHORT).show();
                         finish();
@@ -159,11 +203,13 @@ public class ABMUsuariosActivity extends AppCompatActivity {
                 });
                 conn.disconnect();
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Error de red: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> {
+                    btnGuardar.setEnabled(true);
+                    Toast.makeText(this, "Error de red: " +e.getMessage(), Toast.LENGTH_LONG).show();
+                });
             }
         }).start();
     }
-
     private void obtenerRolesBackend() {
         SessionManager session = new SessionManager(this);
         String token = session.obtenerToken();
