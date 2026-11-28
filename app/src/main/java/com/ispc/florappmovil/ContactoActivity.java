@@ -2,109 +2,115 @@ package com.ispc.florappmovil;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.ispc.florappmovil.api.FlorAppApi;
 import com.ispc.florappmovil.api.RetrofitClient;
+import com.ispc.florappmovil.models.ContactoRequest;
+import com.ispc.florappmovil.util.ContactoValidador;
 
-import org.json.JSONObject;
-
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ContactoActivity extends AppCompatActivity {
-
-    private static final String URL_INTERACCION = RetrofitClient.getBaseUrl() + "api/interacciones/";
     private EditText etNombre;
     private EditText etEmail;
     private EditText etMensaje;
     private Button btnEnviarContacto;
+    private FlorAppApi api;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_contacto);
 
+        api = RetrofitClient.getClient().create(FlorAppApi.class);
+
         etNombre = findViewById(R.id.etNombre);
         etEmail = findViewById(R.id.etEmail);
         etMensaje = findViewById(R.id.etMensaje);
         btnEnviarContacto = findViewById(R.id.btnEnviarContacto);
 
-        btnEnviarContacto.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String nombre = etNombre.getText().toString().trim();
-                String email = etEmail.getText().toString().trim();
-                String mensaje = etMensaje.getText().toString().trim();
-
-                if (nombre.isEmpty() || email.isEmpty() || mensaje.isEmpty()) {
-                    Toast.makeText(ContactoActivity.this, "Por favor complete todos los campos", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                enviarContactoBackend(nombre, email, mensaje);
-            }
-        });
+        btnEnviarContacto.setOnClickListener(v -> validarYEnviarFormulario());
 
         NavbarManager.setupNavbar(this, "contacto");
     }
-    private void enviarContactoBackend(String nombre, String email, String mensaje) {
+    private void validarYEnviarFormulario() {
+        String nombre = etNombre.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+        String mensaje = etMensaje.getText().toString().trim();
+
+        // 1\. Validación de nombre (regla unitaria ContactoValidador)
+        if (nombre.isEmpty()) {
+            etNombre.setError("El nombre es obligatorio");
+            etNombre.requestFocus();
+            return;
+        }
+        if (!ContactoValidador.esNombreValido(nombre)) {
+            etNombre.setError("Ingrese un nombre valido (3 a 30 letras, sin numeros ni simbolos)");
+            etNombre.requestFocus();
+            return;
+        }
+
+        // 2\. Validación de formato de email
+        if (email.isEmpty()) {
+            etEmail.setError("El correo electronico es obligatorio");
+            etEmail.requestFocus();
+            return;
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Ingrese un formato de correo electronico valido");
+            etEmail.requestFocus();
+            return;
+        }
+
+        // 3\. Validación de contenido y longitud de mensaje
+
+        if (mensaje.isEmpty()) {
+            etMensaje.setError("El mensaje no puede estar vacio");
+            etMensaje.requestFocus();
+            return;
+        }
+
+        if (mensaje.length() < 10) {
+            etMensaje.setError("El mensaje debe contener al menos 10 caracteres");
+            etMensaje.requestFocus();
+            return;
+        }
+
+        // Superadas las validaciones defensivas, se envía la consulta
+
         btnEnviarContacto.setEnabled(false);
+        ContactoRequest contacto = new ContactoRequest(nombre, email, mensaje);
 
-        new Thread(() -> {
-            int codigoRespuesta = -1;
-            HttpURLConnection conn = null;
-            try {
-                JSONObject json = new JSONObject();
-                json.put("nombre", nombre);
-                json.put("email", email);
-                json.put("mensaje", mensaje);
-
-                URL url = new URL(URL_INTERACCION);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("POST");
-                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                conn.setConnectTimeout(8000);
-                conn.setReadTimeout(8000);
-                conn.setDoOutput(true);
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(json.toString().getBytes(StandardCharsets.UTF_8));
+        api.enviarContacto(contacto).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                btnEnviarContacto.setEnabled(true);
+                if (response.isSuccessful()) {
+                    Toast.makeText(ContactoActivity.this, "Consulta enviada con exito",Toast.LENGTH_LONG).show();
+                    etNombre.setText("");
+                    etEmail.setText("");
+                    etMensaje.setText("");
+                    etNombre.clearFocus();
+                    etEmail.clearFocus();
+                    etMensaje.clearFocus();
+                } else {
+                    Toast.makeText(ContactoActivity.this, "Error del servidor (" + response.code() + ")", Toast.LENGTH_LONG).show();
                 }
-
-                codigoRespuesta = conn.getResponseCode();
-            } catch (Exception e) {
-                codigoRespuesta = -1;
-            } finally {
-                if (conn != null) conn.disconnect();
             }
 
-            final int resultado = codigoRespuesta;
-
-            runOnUiThread(() -> manejarRespuesta(resultado));
-        }).start();
-    }
-
-    private void manejarRespuesta(int codigo) {
-        btnEnviarContacto.setEnabled(true);
-
-        if (codigo == 201) {
-            Toast.makeText(ContactoActivity.this, "¡Consulta enviada con éxito!", Toast.LENGTH_LONG).show();
-            etNombre.setText("");
-            etEmail.setText("");
-            etMensaje.setText("");
-        } else if (codigo == 400) {
-            Toast.makeText(ContactoActivity.this, "Datos inválidos o incompletos en el servidor", Toast.LENGTH_LONG).show();
-        } else if (codigo == -1) {
-            Toast.makeText(ContactoActivity.this, "No se pudo conectar con el servidor", Toast.LENGTH_LONG).show();
-        } else {
-            Toast.makeText(ContactoActivity.this, "Error del servidor (" + codigo + ")", Toast.LENGTH_LONG).show();
-        }
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                btnEnviarContacto.setEnabled(true);
+                Toast.makeText(ContactoActivity.this, "Error de red: Comproba tu conexion", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

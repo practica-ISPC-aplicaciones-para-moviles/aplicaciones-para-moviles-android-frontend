@@ -1,21 +1,47 @@
 package com.ispc.florappmovil.models;
 
-public class ImagenEspecie {
-    private int id;
+import com.google.gson.annotations.SerializedName;
+import java.io.Serializable;
+
+public class ImagenEspecie implements Serializable {
+    @SerializedName("id")
+    private Integer id;
+
+    @SerializedName("url")
     private String url;
 
-    // El backend devuelve fecha_subida, pero si la app no la muestra, no es estricto incluirla.
-    // La agregamos para tener el modelo completo.
-    private String fecha_subida;
+    @SerializedName("fecha_subida")
+    private String fechaSubida;
 
-    public ImagenEspecie() {}
+    public ImagenEspecie() {
+    }
+    public ImagenEspecie(String url) {
+        this.url = url;
+    }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public ImagenEspecie(Integer id, String url, String fechaSubida) {
+        this.id = id;
+        this.url = url;
+        this.fechaSubida = fechaSubida;
+    }
 
-    public String getUrl() { return url; }
-    public void setUrl(String url) { this.url = url; }
+    public Integer getId() {
+        return id;
+    }
 
-    public String getFecha_subida() { return fecha_subida; }
-    public void setFecha_subida(String fecha_subida) { this.fecha_subida = fecha_subida; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
+    public String getUrl() {
+        return url;
+    }
+    public void setUrl(String url) {
+        this.url = url;
+    }
+    public String getFechaSubida() {
+        return fechaSubida;
+    }
+    public void setFechaSubida(String fechaSubida) {
+        this.fechaSubida = fechaSubida;
+    }
 }

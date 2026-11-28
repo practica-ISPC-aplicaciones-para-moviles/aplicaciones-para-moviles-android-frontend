@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/fondo">
@@ -36,7 +35,7 @@
                 android:layout_marginBottom="24dp"
                 android:text="¿Encontraste una planta?\n¿Tenés una pregunta?\nEscribinos y pronto te responderemos!" />
 
-            <!-- campo nombre -->
+            <!-- campo nombre con maxLength="100" alineado con Django -->
             <EditText
                 android:id="@+id/etNombre"
                 style="@style/TextoPrincipal"
@@ -45,13 +44,14 @@
                 android:hint="Nombre completo"
                 android:textColorHint="@color/gris"
                 android:inputType="textPersonName"
+                android:maxLength="100"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:background="@drawable/input_fondo"
                 android:textColor="@color/texto_principal"
                 android:layout_marginBottom="16dp" />
 
-            <!-- campo email -->
+            <!-- campo email con maxLength="254" alineado con Django -->
             <EditText
                 android:id="@+id/etEmail"
                 style="@style/TextoPrincipal"
@@ -60,6 +60,7 @@
                 android:hint="Correo electrónico"
                 android:textColorHint="@color/gris"
                 android:inputType="textEmailAddress"
+                android:maxLength="254"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:background="@drawable/input_fondo"
@@ -71,7 +72,7 @@
                 style="@style/TextoPrincipal"
                 android:layout_width="match_parent"
                 android:layout_height="100dp"
-                android:hint="Dejanos tu consulta"
+                android:hint="Dejanos tu consulta (mínimo 10 caracteres)"
                 android:textColorHint="@color/gris"
                 android:inputType="textMultiLine"
                 android:gravity="top|start"
