@@ -69,7 +69,6 @@ public class GestionFichasActivity extends AppCompatActivity {
                 }
 
             }
-
             @Override
             public void onFailure(Call<List<Especie>> call, Throwable t) {
                 Toast.makeText(GestionFichasActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
