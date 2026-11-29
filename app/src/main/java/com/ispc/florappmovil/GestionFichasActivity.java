@@ -96,48 +96,36 @@ public class GestionFichasActivity extends AppCompatActivity {
             if (!urlImagen.isEmpty()) {
                 Glide.with(this).load(urlImagen).placeholder(R.drawable.ic_launcher_foreground).into(imgPlanta);
             }
-            // continuar desde aca
 
             btnActualizar.setOnClickListener(v -> {
                 Intent intent = new Intent(GestionFichasActivity.this, ABMFichasActivity.class);
                 intent.putExtra("MODO", "ACTUALIZAR");
-                intent.putExtra("ESPECIE_ID", especieId);
-                intent.putExtra("NOMBRE_COMUN", nombreComun);
-                intent.putExtra("NOMBRE_CIENTIFICO", nombreCientifico);
-                intent.putExtra("DESCRIPCION", descripcion);
+                intent.putExtra("ESPECIE_ID", especie.getId());
+                intent.putExtra("NOMBRE_COMUN", especie.getNombreComun());
+                intent.putExtra("NOMBRE_CIENTIFICO", especie.getNombreCientifico());
+                intent.putExtra("DESCRIPCION", especie.getDescripcion());
                 startActivity(intent);
             });
-            btnBorrar.setOnClickListener(v -> eliminarEspecieBackend(especieId));
-            contenedorEspecies.addView(vistaItem);
-        }
 
-        } catch (Exception e) {
-            e.printStackTrace();
+            btnBorrar.setOnClickListener(v -> eliminarEspecieBackend(especie.getId()));
+            contenedorEspecies.addView(vistaItem);
         }
     }
     private void eliminarEspecieBackend(int idEspecie) {
-        String token = sessionManager.obtenerToken();
-
-        new Thread(() -> {
-            try {
-                URL url = new URL(RetrofitClient.getBaseUrl() + "api/flora/especies/" + idEspecie + "/");
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("DELETE");
-                conn.setRequestProperty("Authorization", "Bearer " + token);
-
-                int responseCode = conn.getResponseCode();
-                runOnUiThread(() -> {
-                    if (responseCode == 200 || responseCode == 204) {
-                        Toast.makeText(this, "Ficha eliminada con éxito", Toast.LENGTH_SHORT).show();
-                        obtenerMisEspeciesBackend();
-                    } else {
-                        Toast.makeText(this, "Error al eliminar la ficha", Toast.LENGTH_SHORT).show();
-                    }
-                });
-                conn.disconnect();
-            } catch (Exception e) {
-                e.printStackTrace();
+        api.eliminarEspecie(sessionManager.obtenerHeaderAutorizacion(), idEspecie).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(GestionFichasActivity.this, "Ficha eliminada con exito", Toast.LENGTH_SHORT).show();
+                    obtenerMisEspeciesBackend();
+                } else {
+                    Toast.makeText(GestionFichasActivity.this, "Error al eliminar la ficha", Toast.LENGTH_SHORT).show();
+                }
             }
-        }).start();
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(GestionFichasActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
+                }
+        });
     }
 }
