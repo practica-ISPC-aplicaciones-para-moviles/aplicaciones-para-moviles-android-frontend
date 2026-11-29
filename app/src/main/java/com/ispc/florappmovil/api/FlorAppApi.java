@@ -33,6 +33,11 @@ public interface FlorAppApi {
     Call<List<Usuario>> obtenerUsuario(@Header("Authorization") String token);
     @GET("api/usuarios/{id}/")
     Call<Usuario> obtenerUsuario(@Header("Authorization") String token, @Path("id") int id);
+
+    // Listado completo de usuarios para el Administrador (GET api/usuarios/)
+    @GET("api/usuarios/")
+    Call<List<Usuario>> obtenerUsuarios(@Header("Authorization") String token);
+
     // Perfil: actualizar los datos del usuario logueado
     @PUT("api/usuarios/{id}/")
     Call<Usuario> actualizarUsuario(@Header("Authorization") String token,

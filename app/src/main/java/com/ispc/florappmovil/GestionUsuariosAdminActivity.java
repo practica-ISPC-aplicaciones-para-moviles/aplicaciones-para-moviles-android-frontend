@@ -68,7 +68,7 @@ public class GestionUsuariosAdminActivity extends AppCompatActivity {
     }
 
     private void obtenerTodosLosUsuariosBackend() {
-        api.obtenerUsuario(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback<List<Usuario>>() {
+        api.obtenerUsuarios(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback<List<Usuario>>() {
             //api.obtenerUsuarios(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback>>() asi aparece en la ayuda, revisar
             @Override
             public void onResponse(Call<List<Usuario>> call, Response<List<Usuario>> response) {
