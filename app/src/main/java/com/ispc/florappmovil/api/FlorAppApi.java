@@ -64,7 +64,7 @@ public interface FlorAppApi {
     Call<Especie> obtenerEspecieDetalle(@Path("id") int id);
 
     @GET("api/flora/especies/mis-especies/")
-    Call<List<Especie>> obtenerMisEspecies(@Header("Authorization") String token, @Body Especie especie);
+    Call<List<Especie>> obtenerMisEspecies(@Header("Authorization") String token);
 
     @POST("api/flora/especies/")
     Call<Especie> crearEspecie(@Header("Authorization") String token, @Body Especie especie);

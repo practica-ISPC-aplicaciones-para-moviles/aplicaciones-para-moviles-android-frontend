@@ -60,7 +60,6 @@ public class GestionFichasActivity extends AppCompatActivity {
     }
     private void obtenerMisEspeciesBackend() {
         api.obtenerMisEspecies(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback<List<Especie>>() {
-            // revisar porque marca como error la sugerencia recibida como ayuda
             @Override
             public void onResponse(Call<List<Especie>> call, Response<List<Especie>> response) {
                 if (response.isSuccessful() && response.body() != null) {
