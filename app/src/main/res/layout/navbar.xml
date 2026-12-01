@@ -7,13 +7,14 @@
     android:orientation="vertical"
     android:background="#FFFFFF"
     android:elevation="8dp">
-
+    <!-- Separador decorativo oculto para lectores de pantalla -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
-        android:background="@color/gris" />
+        android:background="@color/gris"
+        android:importantForAccessibility="no" />
 
-    <!-- Contenedor botones -->
+    <!-- Contenedor botones --> <!-- Contenedor con elementos interactivos de al menos 48x48dp -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -26,20 +27,28 @@
         <LinearLayout
             android:id="@+id/btnNavFichas"
             android:layout_width="0dp"
-            android:layout_height="55dp"
+            android:layout_height="match_parent"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Ir a la galeria de fichas de plantas">
+
             <ImageView
                 android:id="@+id/imgFichas"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icono_ficha"
+                android:importantForAccessibility="no"
                 android:tint="@color/black"
                 tools:ignore="UseAppTint" />
+
             <TextView
                 android:id="@+id/txtFichas"
                 android:layout_width="wrap_content"
@@ -47,27 +56,36 @@
                 android:text="Fichas"
                 android:textSize="12sp"
                 android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/black"/>
+                android:textColor="@color/black"
+                android:importantForAccessibility="no"/>
         </LinearLayout>
 
         <!-- Botón 2: Contacto -->
         <LinearLayout
             android:id="@+id/btnNavContacto"
             android:layout_width="0dp"
-            android:layout_height="55dp"
+            android:layout_height="match_parent"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Ir al formulario de contacto">
+
             <ImageView
                 android:id="@+id/imgContacto"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icono_contacto"
+                android:importantForAccessibility="no"
                 android:tint="@color/black"
                 tools:ignore="UseAppTint" />
+
             <TextView
                 android:id="@+id/txtContacto"
                 android:layout_width="wrap_content"
@@ -75,27 +93,36 @@
                 android:text="Contacto"
                 android:textSize="12sp"
                 android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/black"/>
+                android:textColor="@color/black"
+                android:importantForAccessibility="no"/>
         </LinearLayout>
 
         <!-- Botón 3: Login / Mi Perfil (cambia según el rol) -->
         <LinearLayout
             android:id="@+id/btnNavIngreso"
             android:layout_width="0dp"
-            android:layout_height="55dp"
+            android:layout_height="match_parent"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Acceso a perfil o inicio de sesion">
+
             <ImageView
                 android:id="@+id/imgPerfilLogin"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icono_usuario"
+                android:importantForAccessibility="no"
                 android:tint="@color/black"
                 tools:ignore="UseAppTint" />
+
             <TextView
                 android:id="@+id/txtIngreso"
                 android:layout_width="wrap_content"
@@ -103,28 +130,37 @@
                 android:text="Ingreso"
                 android:textSize="12sp"
                 android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/black"/>
+                android:textColor="@color/black"
+                android:importantForAccessibility="no"/>
         </LinearLayout>
 
         <!-- Botón 4: Gestión (oculto p/ invitados) -->
         <LinearLayout
             android:id="@+id/layoutBtnGestion"
             android:layout_width="0dp"
-            android:layout_height="55dp"
+            android:layout_height="match_parent"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:visibility="gone">
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            android:contentDescription="Panel de administracion y gestion">
+
             <ImageView
                 android:id="@+id/imgGestion"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icono_gestion"
+                android:importantForAccessibility="no"
                 android:tint="@color/black"
                 tools:ignore="UseAppTint" />
+
             <TextView
                 android:id="@+id/txtGestion"
                 android:layout_width="wrap_content"
@@ -132,7 +168,8 @@
                 android:text="Gestión"
                 android:textSize="12sp"
                 android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/black"/>
+                android:textColor="@color/black"
+                android:importantForAccessibility="no"/>
         </LinearLayout>
 
     </LinearLayout>
