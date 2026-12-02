@@ -2,33 +2,27 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
-    <!-- Paleta del proyecto -->
-    <!-- Paleta del proyecto calibrada para WCAG 2.1 nivel AA (Ratio >= 4.5:1 en texto normal) -->
-    <color name="amarillo">#8A6500</color>   <!-- Ajustado de #DFAE00 para cumplir 4.5:1 sobre fondo claro -->
-    <color name="celeste">#0277BD</color>    <!-- Ajustado de #6ecbf5 para legibilidad de texto -->
-    <color name="violeta">#6A1B9A</color>    <!-- Ajustado de #9b6ef3 para contraste AA accesible -->
-    <color name="naranja">#D844315</color>    <!-- Ajustado de #f08a4b para ratio 4.6:1 sobre fondo blanco -->
-    <color name="verde1">#2E6C23</color>     <!-- Verde oscuro calibrado (ratio > 4.5:1 sobre #FFFFFF) -->
-    <color name="verde2">#3E8E25</color>     <!-- Botones primarios contrastados -->
+    <color name="amarillo">#8A6500</color>
+    <color name="celeste">#0277BD</color>
+    <color name="violeta">#6A1B9A</color>
+    <color name="naranja">#D84315</color>
+    <color name="verde1">#2E6C23</color>
+    <color name="verde2">#3E8E25</color>
     <color name="fondo">#ECF0EB</color>
     <color name="salmon">#F4D3BB</color>
     <color name="violeta_pastel">#DECFFB</color>
-    <color name="verde_pastel">#cae5c1</color>
-    <color name="amarillo_pastel">#fae9af</color>
+    <color name="verde_pastel">#CAE5C1</color>
+    <color name="amarillo_pastel">#FAE9AF</color>
     <color name="celeste_pastel">#B7E5FA</color>
-    <color name="rojo_pastel">#C62828</color>        <!-- Rojo accesible para botones de baja y peligro -->
-    <color name="gris">#595C60</color>               <!-- Ajustado de #8c8f94: ratio 5.2:1 sobre blanco (pasa WCAG AA) -->
-    <color name="gris_badge_fondo">#4A4D52</color>   <!-- Fondo accesible para badges de categoría con texto blanco -->
+    <color name="rojo_pastel">#C62828</color>
+    <color name="gris">#595C60</color>
+    <color name="gris_badge_fondo">#4A4D52</color>
     <color name="gris_fondo_input">#EAF0E7</color>
     <color name="gris_borde_input">#C7D5BF</color>
-
-    <!-- Paleta a chequear -->
-    <!-- Componentes y estados -->
-    <color name="naranja_halo">#33F08A4B</color> <!-- naranja con transparencia, para el halo detrás del logo -->
-    <color name="fondo_splash">#1E1E2C</color>        <!-- Oscuro elegante -->
-    <color name="azul_primario">#1565C0</color>       <!-- Color para botones principales -->
-    <color name="azul_presionado">#0D47A1</color>     <!-- Color al presionar -->
-    <color name="texto_principal">#212B36</color>     <!-- Color de letra para titulos --> <!-- Ratio > 10:1 sobre blanco y fondo general -->
+    <color name="naranja_halo">#33F08A4B</color>
+    <color name="fondo_splash">#1E1E2C</color>
+    <color name="azul_primario">#1565C0</color>
+    <color name="azul_presionado">#0D47A1</color>
+    <color name="texto_principal">#212B36</color>
 
 </resources>
