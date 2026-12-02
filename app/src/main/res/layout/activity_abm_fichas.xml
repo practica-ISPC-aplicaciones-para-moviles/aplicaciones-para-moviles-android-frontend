@@ -38,7 +38,7 @@
             style="@style/TextoInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Peperina..."
+            android:hint="Escribi el nombre comun..."
             android:textColorHint="@color/gris"
             android:inputType="textCapSentences"
             android:maxLength="100"
@@ -63,6 +63,7 @@
             style="@style/TextoInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:minHeight="48dp"
             android:hint="Escribi el nombre cientifico..."
             android:textColorHint="@color/gris"
             android:inputType="textCapSentences"
@@ -86,8 +87,9 @@
             android:id="@+id/spinnerCategorias"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:minHeight="48dp"
             android:background="@drawable/spinner_background"
-            android:popupBackground="@color/gris"
+            android:popupBackground="@color/white"
             android:layout_marginBottom="12dp"/>
 
         <!-- Descripción -->
@@ -110,6 +112,7 @@
             android:gravity="top|start"
             android:padding="16dp"
             android:background="@drawable/input_fondo"
+            android:textColor="@color/texto_principal"
             android:layout_marginBottom="10dp" />
 
         <!-- Imágenes -->
@@ -128,6 +131,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="5dp"
             android:textSize="12sp"
+            android:textColor="@color/gris"
             android:text="@string/explicacion_imagenes" />
 
         <LinearLayout
@@ -146,7 +150,8 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="48dp"
-                android:layout_marginRight="8dp"
+                android:minHeight="48dp"
+                android:layout_marginEnd="8dp"
                 android:background="@drawable/input_fondo"
                 android:hint="https://ejemplo.com/foto.jpg"
                 android:inputType="textUri"
@@ -156,11 +161,13 @@
                 android:textColor="@color/texto_principal"
                 android:textColorHint="@color/gris" />
 
-            <!-- Boton de confirmación (Check) -->
+            <!-- Boton de confirmación (Check) --><!-- Botón con descripción accesible y dimensiones táctiles mínimas 48x48dp -->
             <Button
                 android:id="@+id/btnConfirmacion"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:backgroundTint="@color/verde2"
                 android:contentDescription="Agregar URL de imagen a la lista"
                 style="@style/BotonEstilo"
@@ -190,24 +197,28 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="50dp"
+                android:minHeight="48dp"
                 android:text="Guardar"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:backgroundTint="@color/verde2"
                 android:layout_marginEnd="5dp"
-                style="@style/BotonEstilo"/>
+                style="@style/BotonEstilo"
+                android:contentDescription="Guardar cambios de la ficha"/>
 
             <Button
                 android:id="@+id/btnCancelar"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="50dp"
+                android:minHeight="48dp"
                 android:text="Cancelar"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:backgroundTint="@color/verde2"
+                android:backgroundTint="@color/rojo_pastel"
                 android:layout_marginStart="5dp"
-                style="@style/BotonEstilo"/>
+                style="@style/BotonEstilo"
+                android:contentDescription="Cancelar operacion y volver"/>
         </LinearLayout>
 
     </LinearLayout>
