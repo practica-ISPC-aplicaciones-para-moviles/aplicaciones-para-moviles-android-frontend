@@ -1,55 +1,135 @@
-# Guía de Ejecución de Pruebas - FlorApp Móvil
+# Estrategia y Guía de Ejecución de Pruebas (QA) — FlorApp Móvil 
+Este documento consolida la estrategia integral de aseguramiento de la calidad (QA) de **FlorApp Móvil**, alineada con el estándar **IEEE 830**, las directrices de **ISTQB** y las pautas de accesibilidad **WCAG 2.1 (Nivel AA)**. 
 
-Este documento detalla las instrucciones necesarias para ejecutar la suite de pruebas automatizadas y consultar los reportes de calidad del proyecto FlorApp.
+--- 
+## Requisitos Previos del Entorno * **IDE:** Android Studio (Iguana 2023.2.1 o superior). 
+* **JDK:** Versión 17 configurada en el proyecto (`Gradle JDK`). 
+* **Dispositivo de Prueba:** Emulador o teléfono físico (ej. Samsung Galaxy J7 / Android 8.0+) conectado por USB con 
+* **Depuración USB** habilitada. 
+* **Configuración del Dispositivo para Espresso:** Desactivar animaciones de pantalla para prevenir excepciones de sincronización (`PerformException` / `SecurityException\`): 
+```bash 
+adb shell settings put global window_animation_scale 0 
+adb shell settings put global transition_animation_scale 0 
+adb shell settings put global animator_duration_scale 0
+``` 
+## 1\. Pruebas Unitarias y de Aislamiento (JVM Local)
 
-## Requisitos Previos
-* Android Studio (versión Iguana o superior recomendada).
-* JDK 17 configurado en el proyecto.
-* Para las pruebas de UI (Espresso), se requiere un emulador o dispositivo físico conectado con Android 8.0 (API 26) o superior.
+Evalúan la lógica de negocio, validaciones sintácticas y la reactividad de la arquitectura MVVM con LiveData/StateFlow sin requerir emulador ni backend real.
 
----
+### Componentes Auditados
 
-## 1. Tests Unitarios y MockWebServer (Pruebas Locales)
-Estos tests evalúan la lógica interna (Validadores, ViewModels) y simulan las respuestas de la API de Django usando MockWebServer sin necesidad de un emulador.
+* **ContactoValidadorTest** **:** Validación sintáctica de nombres (sin símbolos/números), formatos RFC 5322 de correos electrónicos y longitud mínima de mensajes.
+* **ContactoViewModelTest** **:** Comportamiento asíncrono y emisión reactiva de estados (`Enviando`, `Exito`, `Error`).
+* **ContactoRepositoryTest** **:** Simulación de respuestas de red (`HTTP 201 Created`, `HTTP 400 Bad Request`, `HTTP 500`) aislando la capa de datos con `MockWebServer`.
 
-### Ejecución desde Android Studio:
-1. En la vista de proyecto (Project View), navega a la carpeta `app/src/test/java/`.
-2. Haz clic derecho sobre el paquete raíz de las pruebas (`com.ispc.florappmovil`).
-3. Selecciona **"Run 'Tests in florappmovil'"**.
+### Ejecución desde Android Studio
 
-### Ejecución por Terminal (Gradle):
-Abre la terminal integrada en Android Studio y ejecuta:
-```bash
+1. En el panel de proyecto, navega a `app/src/test/java/com/ispc/florappmovil/`.
+2. Haz clic derecho sobre el paquete `florappmovil` (o una clase específica).
+3. Selecciona **"Run 'Tests in florappmovil'"**
+
+### Ejecución por Terminal (Gradle)
+
+```
 ./gradlew testDebugUnitTest
+
 ```
 
-### Ubicación del Reporte HTML:
-Una vez finalizada la ejecución, el reporte HTML generado automáticamente por Gradle se encuentra en:
+### Ubicación del Reporte HTML
+
 `app/build/reports/tests/testDebugUnitTest/index.html`
 
----
+## 2\. Pruebas Instrumentadas de UI y Accesibilidad (Espresso)
 
-## 2. Tests de UI y Accesibilidad con Espresso (Pruebas Instrumentadas)
-Estos tests ejecutan la aplicación en un dispositivo real/emulador para validar el flujo crítico de navegación y realizar chequeos automáticos de accesibilidad (AccessibilityChecks).
+Ejecutan la aplicación en un dispositivo físico o emulador para validar la navegación, interacción de componentes y el cumplimiento estricto de accesibilidad en tiempo de ejecución.
 
-### Ejecución desde Android Studio:
-1. Asegúrate de tener un emulador encendido.
-2. Navega a la carpeta `app/src/androidTest/java/`.
-3. Haz clic derecho sobre la clase de prueba (ej. `LoginFlowTest`).
-4. Selecciona **"Run 'LoginFlowTest'"**.
+### Componentes y Suites Auditadas
 
-### Ejecución por Terminal (Gradle):
-```bash
-./gradlew connectedAndroidTest
+* **LoginFlujoCriticoTest** **:** Flujo completo de autenticación de usuario docente/administrador (`LoginActivity`), verificación de credenciales vía JWT, navegación fluida a `GaleriaActivity` y cierre de sesión con eliminación segura del token en `SessionManager`.
+* **AccesibilidadCompletaTest** **:** Auditoría de accesibilidad en vivo integrando la regla:
+
+```
+AccessibilityChecks.enable().setRunChecksFromRootView(true);
+
 ```
 
-### Ubicación del Reporte HTML:
-El reporte de las pruebas instrumentadas se generará en la siguiente ruta:
+Evalúa de forma automática:
+
+* Ratio de contraste cromático mínimo de **4.5:1** para texto normal y **3:1** para componentes gráficos (`TextContrastViewCheck`).
+* Áreas táctiles mínimas de **48x48 dp** (`TouchTargetSizeViewCheck`) en botones de la `navbar` y tarjetas.
+* Etiquetas descriptivas para TalkBack (`SpeakableTextPresentCheck` / `contentDescription`) en íconos, botones y campos `Spinner`.
+
+### Ejecución desde Android Studio
+
+1. Conecta el dispositivo físico o inicia el emulador.
+2. Navega a `app/src/androidTest/java/com/ispc/florappmovil/`.
+3. Haz clic derecho sobre la suite deseada (`LoginFlujoCriticoTest` o `AccesibilidadCompletaTest`) y selecciona **"Run..."**.
+
+### Ejecución por Terminal (Gradle)
+
+Para ejecutar todas las pruebas instrumentadas:
+
+```
+./gradlew connectedDebugAndroidTest
+
+```
+
+Para ejecutar únicamente la suite de accesibilidad:
+
+```
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ispc.florappmovil.accesibilidad.AccesibilidadCompletaTest
+
+```
+
+### Ubicación del Reporte HTML
+
 `app/build/reports/androidTests/connected/index.html`
 
----
 
-## 3. Pruebas Manuales y Matriz de Trazabilidad
-Los casos de prueba manuales de caja negra, pruebas exploratorias y análisis de seguridad (validación de persistencia de token JWT) se encuentran documentados en la **Matriz de Trazabilidad**.
 
-* Puedes consultar la planilla completa con las columnas de Capa, Ambiente, Pasos y Resultados en la [Matriz de Trazabilidad QA - Sprint 2](https://docs.google.com/spreadsheets/d/149s7t0FSNicdBmSMZw66QXke1f7svicE/edit?usp=sharing&ouid=101996099339104488006&rtpof=true&sd=true).
+## 3\. Pruebas de Integración y Seguridad API (Backend Django REST)
+
+Verifican el ciclo de vida del token JWT, control de accesos basado en roles (RBAC) y prevención de vulnerabilidades de acceso directo no autorizado (IDOR).
+
+### Ejecución con Newman (CLI)
+
+```
+newman run Postman/FlorApp_Security_Collection.json -e Postman/FlorApp_Local_Environment.json
+
+```
+
+* **Casos validados:**
+    * Obtención de token (`POST /api/token/`) y tiempo de expiración.
+    * Acceso público permitido a `/api/flora/especies/` y `/api/flora/categorias/`.
+    * Denegación estricta (`HTTP 401 Unauthorized`) a endpoints de perfil y gestión sin cabecera `Authorization: Bearer <token>
+    * Aislamiento de fichas de docente (`GET /api/flora/especies/mis-especies/`) impidiendo que un docente edite o elimine contenido de terceros.
+
+### Ubicación del Reporte HTML
+
+# Vista Project
+```
+FlorAppMovil\reportes\reporte-seguridad-florapp.html
+```
+
+## 4\. Matriz de Trazabilidad de Requisitos (RTM) y Casos Manuales
+
+La totalidad de los casos de prueba manuales de caja negra, pruebas exploratorias, pruebas de resiliencia ante cortes de red (`TC-NET-ERR-01`) y validaciones defensivas de formularios están vinculados uno a uno con los requisitos funcionales del estándar **IEEE 830**:
+
+* **Planilla Oficial:** 
+* [Matriz de Trazabilidad y Casos de Prueba QA — FlorApp](https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fdocs.google.com%2Fspreadsheets%2Fd%2F149s7t0FSNicdBmSMZw66QXke1f7svicE%2Fedit%3Fusp%3Dsharing%26ouid%3D101996099339104488006%26rtpof%3Dtrue%26sd%3Dtrue)
+* **Pestañas disponibles:**
+    1. `QA Test Cases`: Especificación formal (Precondición, Pasos, Datos, Resultado Esperado y Obtenido).
+    2. `Trazabilidad`: Mapeo Requisito IEEE 830 ↔ Caso de Prueba ↔ Activity Android ↔ Endpoint Django.
+    3. `Resumen`: Métricas automáticas consolidadas.
+
+
+## 5\. Resumen del Estado de Calidad (Post-Remediación)
+
+| Métrica                                | Valor    | Observación                                                       |
+| -------------------------------------- | -------- | ----------------------------------------------------------------- |
+| **Casos Totales Diseñados**            | **41**   | Cubren funcionalidad, accesibilidad, seguridad y rendimiento.     |
+| **Casos Ejecutados**                   | **41**   | 100% del alcance planificado.                                     |
+| **Casos Aprobados (Pass)**             | **41**   | Cero defectos bloqueantes, críticos o altos pendientes.           |
+| **Casos Fallidos (Fail)**              | **0**    | Bugs de Splash, formularios y contrastes remediados exitosamente. |
+| **Tasa de Éxito (% Pass)**             | **100%** | Sobre la totalidad de casos ejecutados.                           |
+| **Cobertura de Requisitos (IEEE 830)** | **100%** | Los 11 requisitos funcionales y 3 no funcionales están validados. |
