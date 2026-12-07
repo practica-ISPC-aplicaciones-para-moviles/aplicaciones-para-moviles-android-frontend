@@ -123,13 +123,28 @@ La totalidad de los casos de prueba manuales de caja negra, pruebas exploratoria
     3. `Resumen`: Métricas automáticas consolidadas.
 
 
-## 5\. Resumen del Estado de Calidad (Post-Remediación)
+## 5. Resumen del Estado de Calidad (Post-Remediación) | Métrica | Valor | Observación | 
+| :--- | :---: | :--- | 
+| **Casos Totales Diseñados** | **63** | 58 casos base depurados + 5 casos nuevos de ABM y Resiliencia. | 
+| **Casos Ejecutados** | **63** | 100% del alcance planificado. | 
+| **Casos Aprobados (Pass)** | **63** | Cero defectos bloqueantes, críticos o altos pendientes. | 
+| **Casos Fallidos (Fail)** | **0** | Bugs de Splash, formularios y contrastes remediados exitosamente. | 
+| **Tasa de Éxito (% Pass)** | **100%** | Sobre la totalidad de casos ejecutados. | 
+| **Cobertura de Requisitos (IEEE 830)** | **100%** | Los 11 requisitos funcionales y 5 no funcionales están validados. |
 
-| Métrica                                | Valor    | Observación                                                       |
-| -------------------------------------- | -------- | ----------------------------------------------------------------- |
-| **Casos Totales Diseñados**            | **41**   | Cubren funcionalidad, accesibilidad, seguridad y rendimiento.     |
-| **Casos Ejecutados**                   | **41**   | 100% del alcance planificado.                                     |
-| **Casos Aprobados (Pass)**             | **41**   | Cero defectos bloqueantes, críticos o altos pendientes.           |
-| **Casos Fallidos (Fail)**              | **0**    | Bugs de Splash, formularios y contrastes remediados exitosamente. |
-| **Tasa de Éxito (% Pass)**             | **100%** | Sobre la totalidad de casos ejecutados.                           |
-| **Cobertura de Requisitos (IEEE 830)** | **100%** | Los 11 requisitos funcionales y 3 no funcionales están validados. |
+### Desglose de Cobertura por Módulo 
+| Módulo                                                     | Diseñados | Ejecutados | Pass | Fail | % Cobertura  | |
+|:---| :---: | :---: | :---: | :---: |:------------:| 
+| **Splash / Bienvenida** (`REQ-01`) | 4 | 4 | 4 | 0 | **100%** | 
+| **Login** (`REQ-02`) | 5 | 5 | 5 | 0 | **100%** | 
+| **Registro** (`REQ-03`) | 7 | 7 | 7 | 0 | **100%** | 
+| **Galería de Fichas** (`REQ-04`) | 5 | 5 | 5 | 0 | **100%** | 
+| **Contacto** (`REQ-05`) | 6 | 6 | 6 | 0 | **100%** | 
+| **Perfil** (`REQ-06`) | 6 | 6 | 6 | 0 | **100%** | 
+| **Navegación** (`REQ-07`) | 2 | 2 | 2 | 0 | **100%** | 
+| **Ingreso** (`REQ-08`) | 7 | 7 | 7 | 0 | **100%** | 
+| **Gestión Docente / Admin** (`REQ-09`, `10`, `11`) | 4 | 4 | 4 | 0 | **100%** | 
+| **Accesibilidad / UI** (`REQNF-01`) | 6 | 6 | 6 | 0 | **100%** | 
+| **Red / Resiliencia** (`REQNF-03`) | 1 | 1 | 1 | 0 | **100%** | 
+| **Seguridad / RBAC / IDOR** (`REQNF-05`) | 10 | 10 | 10 | 0 | **100%** | 
+| **TOTAL GENERAL** | **64** | **64** | **64** | **0** | **100%** |
