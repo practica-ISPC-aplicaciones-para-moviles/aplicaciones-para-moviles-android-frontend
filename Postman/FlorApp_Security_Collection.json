@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "FlorApp_Security_Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "1. GET Galeria Publica - Acceso Permitido",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/flora/especies/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "flora", "especies", ""]
+        }
+      },
+      "event": [
+        { "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code es 200 OK en endpoint publico', function () {",
+              " pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respuesta es un array JSON', function () {",
+              " pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    { "name": "2. GET Usuarios Privados - Bloqueo Anonimo (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios", ""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Denegacion estricta 401 Unauthorized sin token', function () {",
+              " pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. POST Login - Emision de Token JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n \"email\": \"{{docente_email}}\",\n \"password\": \"{{docente_password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/token/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "token", ""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login exitoso responde 200 OK', function () {",
+              " pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Retorna tokens access y refresh', function () {",
+              " var jsonData = pm.response.json();",
+              " pm.expect(jsonData).to.have.property('access');",
+              " pm.expect(jsonData).to.have.property('refresh');",
+              " pm.environment.set('access_token', jsonData.access);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GET Mis Especies - Acceso Autorizado Docente",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/flora/especies/mis-especies/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "flora", "especies", "mis-especies", ""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Acceso autorizado con Bearer Token responde 200 OK', function () {",
+              " pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
