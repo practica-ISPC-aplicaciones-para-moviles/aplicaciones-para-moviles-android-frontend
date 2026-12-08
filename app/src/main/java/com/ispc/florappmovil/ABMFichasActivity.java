@@ -118,6 +118,14 @@ public class ABMFichasActivity extends AppCompatActivity {
             Toast.makeText(this, "Selecciona una categoría válida", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // Si el usuario pegó un link en el campo pero no presionó btnConfirmacion, lo agregamos igual
+        String urlPendiente = etImagenes.getText().toString().trim();
+        if (!urlPendiente.isEmpty() && !listaUrlsImagenes.contains(urlPendiente)) {
+            listaUrlsImagenes.add(urlPendiente);
+            etImagenes.setText("");
+        }
+
         int categoriaId = listaCategoriasId.get(spinnerCategorias.getSelectedItemPosition());
         SessionManager session = new SessionManager(this);
 
