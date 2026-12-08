@@ -1,5 +1,7 @@
 package com.ispc.florappmovil;
+
 import androidx.appcompat.app.AppCompatActivity;
+
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -10,17 +12,20 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import com.bumptech.glide.Glide;
+import com.ispc.florappmovil.api.FlorAppApi;
 import com.ispc.florappmovil.api.RetrofitClient;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import com.ispc.florappmovil.models.Categoria;
+import com.ispc.florappmovil.models.Especie;
+import com.ispc.florappmovil.models.ImagenEspecie;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ABMFichasActivity extends AppCompatActivity {
 
@@ -31,14 +36,19 @@ public class ABMFichasActivity extends AppCompatActivity {
     private LinearLayout contenedorImagenesDinamicas;
     private String modo = "CREAR";
     private int especieId = -1;
+
     private final List<String> listaCategorias = new ArrayList<>();
     private final List<Integer> listaCategoriasId = new ArrayList<>();
     private final List<String> listaUrlsImagenes = new ArrayList<>();
+    private FlorAppApi api;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_abm_fichas);
+
+        api = RetrofitClient.getClient().create(FlorAppApi.class);
+
         validarRolUsuario();
         vincularVistas();
         configurarModoPantalla();
@@ -108,95 +118,73 @@ public class ABMFichasActivity extends AppCompatActivity {
             Toast.makeText(this, "Selecciona una categoría válida", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // Si el usuario pegó un link en el campo pero no presionó btnConfirmacion, lo agregamos igual
+        String urlPendiente = etImagenes.getText().toString().trim();
+        if (!urlPendiente.isEmpty() && !listaUrlsImagenes.contains(urlPendiente)) {
+            listaUrlsImagenes.add(urlPendiente);
+            etImagenes.setText("");
+        }
+
         int categoriaId = listaCategoriasId.get(spinnerCategorias.getSelectedItemPosition());
         SessionManager session = new SessionManager(this);
 
-        enviarFichaBackend(nombreComun, nombreCientifico, descripcion, categoriaId, session.obtenerUsuarioId(), session.obtenerToken());
-    }
-    private void enviarFichaBackend(String comun, String cientifico, String desc, int catId, int userId, String token) {
-        new Thread(() -> {
-            try {
-                String urlStr = RetrofitClient.getBaseUrl() + "api/flora/especies/";
-                String metodo = "POST";
-                if ("ACTUALIZAR".equals(modo)) {
-                    urlStr += especieId + "/";
-                    metodo = "PUT";
+        List<ImagenEspecie> imagenes = new ArrayList<>();
+        for (String urlImg : listaUrlsImagenes) {
+            imagenes.add(new ImagenEspecie(urlImg));
+        }
+
+        Especie especie = new Especie(nombreComun, nombreCientifico, descripcion, categoriaId, session.obtenerUsuarioId(), imagenes);
+        btnGuardar.setEnabled(false);
+
+        String token = session.obtenerHeaderAutorizacion();
+        Call<Especie> call = "ACTUALIZAR".equals(modo) ?
+                api.actualizarEspecie(token, especieId, especie) :
+                api.crearEspecie(token, especie);
+
+        call.enqueue(new Callback<Especie>() {
+            @Override
+            public void onResponse(Call<Especie> call, Response<Especie> response) {
+                btnGuardar.setEnabled(true);
+                if (response.isSuccessful()) {
+                    Toast.makeText(ABMFichasActivity.this, "Ficha guardada con exito", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(ABMFichasActivity.this, "Error al guardar (Codigo: " + response.code() + ")", Toast.LENGTH_LONG).show();
                 }
-                HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                conn.setRequestMethod(metodo);
-                conn.setRequestProperty("Content-Type", "application/json; utf-8");
-                conn.setRequestProperty("Authorization", "Bearer " + token);
-                conn.setDoOutput(true);
-
-                JSONObject jsonBody = new JSONObject();
-                jsonBody.put("nombre_comun", comun);
-                jsonBody.put("nombre_cientifico", cientifico);
-                jsonBody.put("descripcion", desc);
-                jsonBody.put("categoria", catId);
-                jsonBody.put("usuario", userId);
-
-                JSONArray jsonImagenes = new JSONArray();
-                for (String imgUrl : listaUrlsImagenes) {
-                    JSONObject imgObj = new JSONObject();
-                    imgObj.put("url", imgUrl);
-                    jsonImagenes.put(imgObj);
-                }
-                jsonBody.put("imagenes", jsonImagenes);
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    byte[] input = jsonBody.toString().getBytes("utf-8");
-                    os.write(input, 0, input.length);
-                }
-
-                int code = conn.getResponseCode();
-                runOnUiThread(() -> {
-                    if (code == 200 || code == 201) {
-                        Toast.makeText(this, "¡Ficha guardada!", Toast.LENGTH_SHORT).show();
-                        finish();
-                    } else {
-                        Toast.makeText(this, "Error al guardar (Código: " + code + ")", Toast.LENGTH_LONG).show();
-                    }
-                });
-                conn.disconnect();
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Error de red: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
-        }).start();
+
+            @Override
+            public void onFailure(Call<Especie> call, Throwable t) {
+                btnGuardar.setEnabled(true);
+                Toast.makeText(ABMFichasActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
+            }
+        });
     }
     private void obtenerCategoriasBackend() {
-        new Thread(() -> {
-            try {
-                HttpURLConnection conn = (HttpURLConnection) new URL(RetrofitClient.getBaseUrl() + "api/flora/categorias/").openConnection();
-                conn.setRequestMethod("GET");
-
-                if (conn.getResponseCode() == 200) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuilder sb = new StringBuilder();
-                    String linea;
-                    while ((linea = reader.readLine()) != null) sb.append(linea);
-                    reader.close();
-
-                    JSONArray categorias = new JSONArray(sb.toString());
+        api.obtenerCategorias().enqueue(new Callback<List<Categoria>>() {
+            @Override
+            public void onResponse(Call<List<Categoria>> call, Response<List<Categoria>> response) {
+                if (response.isSuccessful() && response.body() != null) {
                     listaCategorias.clear();
                     listaCategoriasId.clear();
-
-                    for (int i = 0; i < categorias.length(); i++) {
-                        JSONObject cat = categorias.getJSONObject(i);
-                        listaCategorias.add(cat.getString("categoria"));
-                        listaCategoriasId.add(cat.getInt("id"));
+                    for (Categoria cat : response.body()) {
+                        listaCategorias.add(cat.getCategoria());
+                        listaCategoriasId.add(cat.getId());
                     }
-                    runOnUiThread(() -> {
-                        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, listaCategorias);
-                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                        spinnerCategorias.setAdapter(adapter);
-                    });
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(ABMFichasActivity.this, android.R.layout.simple_spinner_item, listaCategorias);
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    spinnerCategorias.setAdapter(adapter);
                 }
-                conn.disconnect();
-            } catch (Exception e) {
-                e.printStackTrace();
             }
-        }).start();
+
+            @Override
+            public void onFailure(Call<List<Categoria>> call, Throwable t) {
+                Toast.makeText(ABMFichasActivity.this, "Error al cargar categorias", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
+
     private void agregarVistaImagenDinamica(String urlImagen) {
         View vistaItem = getLayoutInflater().inflate(R.layout.item_imagen_gestion, contenedorImagenesDinamicas, false);
         ImageView imgMiniatura = vistaItem.findViewById(R.id.imgMiniatura);

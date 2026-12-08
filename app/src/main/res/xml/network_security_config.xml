@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Permite comunicación HTTP en texto claro hacia el backend Django (0.0.0.0:8000)
+    en cualquier IP local de la red Wi-Fi para pruebas con dispositivo físico.
+-->
 <network-security-config>
-    <!-- Por defecto, SE EXIGE HTTPS para todo. Tráfico HTTP será bloqueado -->
-    <base-config cleartextTrafficPermitted="false" />
-
-    <!-- EXCEPCIÓN: Solo permitimos HTTP para la IP de desarrollo y emulador -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">192.168.1.107</domain>
-        <domain includeSubdomains="true">10.0.2.2</domain>
-        <domain includeSubdomains="true">localhost</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" >
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

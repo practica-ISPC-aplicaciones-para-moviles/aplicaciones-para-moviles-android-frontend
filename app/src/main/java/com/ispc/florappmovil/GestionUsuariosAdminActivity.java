@@ -1,6 +1,7 @@
 package com.ispc.florappmovil;
 
 import androidx.appcompat.app.AppCompatActivity;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -9,21 +10,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.ispc.florappmovil.api.FlorAppApi;
 import com.ispc.florappmovil.api.RetrofitClient;
+import com.ispc.florappmovil.models.Usuario;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import java.util.List;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class GestionUsuariosAdminActivity extends AppCompatActivity {
-
     private LinearLayout contenedorUsuarios;
     private Button btnAnadirUsuario, btnUsuarios, btnFichas;
     private SessionManager sessionManager;
+    private FlorAppApi api;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,6 +32,7 @@ public class GestionUsuariosAdminActivity extends AppCompatActivity {
         setContentView(R.layout.activity_gestion_usuarios_admin);
 
         sessionManager = new SessionManager(this);
+        api = RetrofitClient.getClient().create(FlorAppApi.class);
 
         int rolId = sessionManager.obtenerRolId();
         if (rolId != 1) {
@@ -59,7 +61,6 @@ public class GestionUsuariosAdminActivity extends AppCompatActivity {
 
         NavbarManager.setupNavbar(this, "gestion");
     }
-
     @Override
     protected void onResume() {
         super.onResume();
@@ -67,109 +68,67 @@ public class GestionUsuariosAdminActivity extends AppCompatActivity {
     }
 
     private void obtenerTodosLosUsuariosBackend() {
-        String token = sessionManager.obtenerToken();
-
-        new Thread(() -> {
-            try {
-                // Ajusta la ruta del endpoint de usuarios según tu API de Django
-                URL url = new URL(RetrofitClient.getBaseUrl() + "api/usuarios/");
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                if (token != null) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
+        api.obtenerUsuarios(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback<List<Usuario>>() {
+            //api.obtenerUsuarios(sessionManager.obtenerHeaderAutorizacion()).enqueue(new Callback>>() asi aparece en la ayuda, revisar
+            @Override
+            public void onResponse(Call<List<Usuario>> call, Response<List<Usuario>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    mostrarUsuariosEnPantalla(response.body());
+                }  else {
+                    Toast.makeText(GestionUsuariosAdminActivity.this, "Error al cargar usuarios (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }
-                conn.setRequestProperty("Accept", "application/json");
-
-                int responseCode = conn.getResponseCode();
-                if (responseCode == 200) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuilder sb = new StringBuilder();
-                    String linea;
-                    while ((linea = reader.readLine()) != null) {
-                        sb.append(linea);
-                    }
-                    reader.close();
-
-                    JSONArray usuarios = new JSONArray(sb.toString());
-                    runOnUiThread(() -> mostrarUsuariosEnPantalla(usuarios));
-                } else {
-                    runOnUiThread(() -> Toast.makeText(this, "Error al cargar los usuarios", Toast.LENGTH_SHORT).show());
-                }
-                conn.disconnect();
-            } catch (Exception e) {
-                e.printStackTrace();
             }
-        }).start();
+            @Override
+            public void onFailure(Call<List<Usuario>> call, Throwable t) {
+                Toast.makeText(GestionUsuariosAdminActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    private void mostrarUsuariosEnPantalla(JSONArray usuarios) {
+    private void mostrarUsuariosEnPantalla(List<Usuario> usuarios) {
         contenedorUsuarios.removeAllViews();
+        for (Usuario usuario : usuarios) {
+            View vistaItem = getLayoutInflater().inflate(R.layout.item_usuario_gestion, contenedorUsuarios, false);
+            TextView tvRolUsuario = vistaItem.findViewById(R.id.tvRolUsuario);
+            TextView tvNombreUsuario = vistaItem.findViewById(R.id.tvNombreUsuario);
+            TextView tvEmailUsuario = vistaItem.findViewById(R.id.tvEmailUsuario);
+            Button btnActualizar = vistaItem.findViewById(R.id.btnActualizarUsuario);
+            Button btnBorrar = vistaItem.findViewById(R.id.btnBorrarUsuario);
 
-        try {
-            for (int i = 0; i < usuarios.length(); i++) {
-                JSONObject usuario = usuarios.getJSONObject(i);
-                int usuarioId = usuario.optInt("id", -1);
-                String nombre = usuario.optString("nombre", "");
-                String apellido = usuario.optString("apellido", "");
-                String email = usuario.optString("email", "");
+            tvRolUsuario.setText(usuario.getRolNombre() != null ? usuario.getRolNombre() : "Usuario");
+            tvNombreUsuario.setText(usuario.getNombre() + " " + usuario.getApellido());
+            tvEmailUsuario.setText(usuario.getEmail());
 
-                // Si el backend te devuelve el rol como objeto o texto:
-                String rolNombre = usuario.optString("rol_nombre", "Usuario");
+            btnActualizar.setOnClickListener(v -> {
+                Intent intent = new Intent(GestionUsuariosAdminActivity.this, ABMUsuariosActivity.class);
+                intent.putExtra("MODO", "ACTUALIZAR");
+                intent.putExtra("USUARIO_ID", usuario.getId());
+                intent.putExtra("NOMBRE", usuario.getNombre());
+                intent.putExtra("APELLIDO", usuario.getApellido());
+                intent.putExtra("EMAIL", usuario.getEmail());
+                startActivity(intent);
+            });
 
-                View vistaItem = getLayoutInflater().inflate(R.layout.item_usuario_gestion, contenedorUsuarios, false);
-
-                TextView tvRolUsuario = vistaItem.findViewById(R.id.tvRolUsuario);
-                TextView tvNombreUsuario = vistaItem.findViewById(R.id.tvNombreUsuario);
-                TextView tvEmailUsuario = vistaItem.findViewById(R.id.tvEmailUsuario);
-                Button btnActualizar = vistaItem.findViewById(R.id.btnActualizarUsuario);
-                Button btnBorrar = vistaItem.findViewById(R.id.btnBorrarUsuario);
-
-                tvRolUsuario.setText(rolNombre);
-                tvNombreUsuario.setText(nombre + " " + apellido);
-                tvEmailUsuario.setText(email);
-
-                btnActualizar.setOnClickListener(v -> {
-                    Intent intent = new Intent(GestionUsuariosAdminActivity.this, ABMUsuariosActivity.class);
-                    intent.putExtra("MODO", "ACTUALIZAR");
-                    intent.putExtra("USUARIO_ID", usuarioId);
-                    intent.putExtra("NOMBRE", nombre);
-                    intent.putExtra("APELLIDO", apellido);
-                    intent.putExtra("EMAIL", email);
-                    startActivity(intent);
-                });
-
-                btnBorrar.setOnClickListener(v -> eliminarUsuarioBackend(usuarioId));
-
-                contenedorUsuarios.addView(vistaItem);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+            btnBorrar.setOnClickListener(v -> eliminarUsuarioBackend(usuario.getId()));
+            contenedorUsuarios.addView(vistaItem);
         }
     }
-
     private void eliminarUsuarioBackend(int idUsuario) {
-        String token = sessionManager.obtenerToken();
-
-        new Thread(() -> {
-            try {
-                URL url = new URL(RetrofitClient.getBaseUrl() + "api/usuarios/" + idUsuario + "/");
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("DELETE");
-                conn.setRequestProperty("Authorization", "Bearer " + token);
-
-                int responseCode = conn.getResponseCode();
-                runOnUiThread(() -> {
-                    if (responseCode == 200 || responseCode == 204) {
-                        Toast.makeText(this, "Usuario eliminado correctamente", Toast.LENGTH_SHORT).show();
-                        obtenerTodosLosUsuariosBackend();
-                    } else {
-                        Toast.makeText(this, "Error al eliminar el usuario", Toast.LENGTH_SHORT).show();
-                    }
-                });
-                conn.disconnect();
-            } catch (Exception e) {
-                e.printStackTrace();
+        api.eliminarUsuario(sessionManager.obtenerHeaderAutorizacion(), idUsuario).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(GestionUsuariosAdminActivity.this, "Usuario eliminado correctamente", Toast.LENGTH_SHORT).show();
+                    obtenerTodosLosUsuariosBackend();
+                } else {
+                    Toast.makeText(GestionUsuariosAdminActivity.this, "Error al eliminar el usuario", Toast.LENGTH_SHORT).show();
+                }
             }
-        }).start();
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(GestionUsuariosAdminActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
+
+            }
+        });
     }
 }

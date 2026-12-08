@@ -26,7 +26,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Dirección base de la API, armada con la IP de local.properties
-        buildConfigField "String", "BASE_URL", "\"http://${florappIp}:8000/\""
+        //buildConfigField "String", "BASE_URL", "\"http://${florappIp}:8000/\""
+        buildConfigField "String", "BASE_URL", "\"https://dariodev18.pythonanywhere.com/\""
     }
 
     buildFeatures {

@@ -1,0 +1,21 @@
+{
+  "id": "florapp-local-env",
+  "name": "FlorApp_Local_Environment",
+  "values": [
+    { "key": "base_url", "value": "colocar ip y puerto",
+      "type": "default", "enabled": true },
+    { "key": "docente_email",
+      "value": "colocar correo de prueba que exista en la base de datos",
+      "type": "default",
+      "enabled": true },
+    { "key": "docente_password",
+      "value": "colocar contraseña de usuario existente en base de datos",
+      "type": "default",
+      "enabled": true },
+    { "key": "access_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ]
+}

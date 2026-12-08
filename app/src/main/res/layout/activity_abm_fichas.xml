@@ -11,21 +11,20 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="32dp">
+        android:padding="24dp">
 
         <!-- Título -->
         <TextView
             android:id="@+id/tvGestionFichas"
+            style="@style/TituloPrincipal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:text="Agregar ficha"
-            style="@style/TituloPrincipal"
             android:layout_marginBottom="20dp" />
 
         <!-- Nombre común -->
         <TextView
-            android:id="@+id/tvNombreComun"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,23 +32,24 @@
             android:textStyle="bold"
             android:text="Nombre común:" />
 
+        <!-- Límite exacto de Django: max_length=100 -->
         <EditText
             android:id="@+id/etNombreComun"
             style="@style/TextoInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Peperina..."
+            android:hint="Escribi el nombre comun..."
             android:textColorHint="@color/gris"
-            android:inputType="textPersonName"
+            android:inputType="textCapSentences"
+            android:maxLength="100"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/input_fondo"
             android:textColor="@color/texto_principal"
-            android:layout_marginBottom="5dp" />
+            android:layout_marginBottom="12dp" />
 
         <!-- Nombre Científico -->
         <TextView
-            android:id="@+id/tvNombreCientifico"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,23 +57,25 @@
             android:textStyle="bold"
             android:text="Nombre científico:" />
 
+        <!-- Límite exacto de Django: max_length=150 -->
         <EditText
             android:id="@+id/etNombreCientifico"
             style="@style/TextoInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Mintho..."
+            android:minHeight="48dp"
+            android:hint="Escribi el nombre cientifico..."
             android:textColorHint="@color/gris"
-            android:inputType="textPersonName"
+            android:inputType="textCapSentences"
+            android:maxLength="150"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/input_fondo"
             android:textColor="@color/texto_principal"
-            android:layout_marginBottom="5dp" />
+            android:layout_marginBottom="12dp" />
 
         <!-- Categoría -->
         <TextView
-            android:id="@+id/tvCategoria"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -85,13 +87,13 @@
             android:id="@+id/spinnerCategorias"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:minHeight="48dp"
             android:background="@drawable/spinner_background"
-            android:popupBackground="@color/gris"
-            android:layout_marginBottom="5dp"/>
+            android:popupBackground="@color/white"
+            android:layout_marginBottom="12dp"/>
 
         <!-- Descripción -->
         <TextView
-            android:id="@+id/tvNombreDescripcion"
             style="@style/TextoPrincipal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -101,15 +103,16 @@
 
         <EditText
             android:id="@+id/etDescripcion"
-            style="@style/TextoInput"
+            style="@style/TextoPrincipal"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:hint="Escribí la descripción de la ficha..."
+            android:layout_height="120dp"
+            android:hint="Escribí una breve descripción de la ficha..."
             android:textColorHint="@color/gris"
             android:inputType="textMultiLine"
             android:gravity="top|start"
             android:padding="16dp"
             android:background="@drawable/input_fondo"
+            android:textColor="@color/texto_principal"
             android:layout_marginBottom="10dp" />
 
         <!-- Imágenes -->
@@ -128,6 +131,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="5dp"
             android:textSize="12sp"
+            android:textColor="@color/gris"
             android:text="@string/explicacion_imagenes" />
 
         <LinearLayout
@@ -146,21 +150,26 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="48dp"
-                android:layout_marginRight="8dp"
+                android:minHeight="48dp"
+                android:layout_marginEnd="8dp"
                 android:background="@drawable/input_fondo"
                 android:hint="https://ejemplo.com/foto.jpg"
                 android:inputType="textUri"
+                android:maxLength="500"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:textColor="@color/texto_principal"
                 android:textColorHint="@color/gris" />
 
-            <!-- Boton de confirmación (Check) -->
+            <!-- Boton de confirmación (Check) --><!-- Botón con descripción accesible y dimensiones táctiles mínimas 48x48dp -->
             <Button
                 android:id="@+id/btnConfirmacion"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:backgroundTint="@color/verde2"
+                android:contentDescription="Agregar URL de imagen a la lista"
                 style="@style/BotonEstilo"
                 app:icon="@drawable/check_icon"
                 app:iconGravity="textStart"
@@ -188,24 +197,28 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="50dp"
+                android:minHeight="48dp"
                 android:text="Guardar"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:backgroundTint="@color/verde2"
                 android:layout_marginEnd="5dp"
-                style="@style/BotonEstilo"/>
+                style="@style/BotonEstilo"
+                android:contentDescription="Guardar cambios de la ficha"/>
 
             <Button
                 android:id="@+id/btnCancelar"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="50dp"
+                android:minHeight="48dp"
                 android:text="Cancelar"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:backgroundTint="@color/verde2"
+                android:backgroundTint="@color/rojo_pastel"
                 android:layout_marginStart="5dp"
-                style="@style/BotonEstilo"/>
+                style="@style/BotonEstilo"
+                android:contentDescription="Cancelar operacion y volver"/>
         </LinearLayout>
 
     </LinearLayout>

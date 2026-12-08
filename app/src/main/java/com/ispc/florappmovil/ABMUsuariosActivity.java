@@ -1,8 +1,9 @@
 package com.ispc.florappmovil;
 
 import androidx.appcompat.app.AppCompatActivity;
+
 import android.os.Bundle;
-import android.view.View;
+import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -10,21 +11,19 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.ispc.florappmovil.api.FlorAppApi;
 import com.ispc.florappmovil.api.RetrofitClient;
+import com.ispc.florappmovil.models.Usuario;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ABMUsuariosActivity extends AppCompatActivity {
-
     private TextView tvGestionUsuarios;
     private EditText etNombre, etApellido, etEmail, etContrasena;
     private Spinner spinnerRoles;
@@ -34,11 +33,14 @@ public class ABMUsuariosActivity extends AppCompatActivity {
 
     private final List<String> listaRolesNombre = new ArrayList<>();
     private final List<Integer> listaRolesId = new ArrayList<>();
+    private FlorAppApi api;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_abm_usuarios);
+
+        api = RetrofitClient.getClient().create(FlorAppApi.class);
 
         validarRolUsuario();
         vincularVistas();
@@ -95,115 +97,125 @@ public class ABMUsuariosActivity extends AppCompatActivity {
         String email = etEmail.getText().toString().trim();
         String contrasena = etContrasena.getText().toString().trim();
 
-        if (nombre.isEmpty() || apellido.isEmpty() || email.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos obligatorios", Toast.LENGTH_SHORT).show();
+        // 1\. Validaciones de presencia
+        if (nombre.isEmpty()) {
+            etNombre.setError("El nombre es obligatorio");
+            etNombre.requestFocus();
+            return;
+        }
+        if (apellido.isEmpty()) {
+            etApellido.setError("El apellido es obligatorio");
+            etApellido.requestFocus();
+            return;
+        }
+        if (email.isEmpty()) {
+            etEmail.setError("El correo electronico es obligatorio");
+            etEmail.requestFocus();
             return;
         }
 
-        if ("CREAR".equals(modo) && contrasena.isEmpty()) {
-            Toast.makeText(this, "La contraseña es obligatoria para un nuevo usuario", Toast.LENGTH_SHORT).show();
+        // 2\. Límites y formato según Django models.py y serializers.py
+        if (nombre.length() >100) {
+            etNombre.setError("El nombre no puede superar los 100 caracteres");
+            etNombre.requestFocus();
+            return;
+        }
+        if (apellido.length() > 100) {
+            etApellido.setError("El apellido no puede superar los 100 caracteres");
+            etApellido.requestFocus();
+            return;
+        }
+        if (etEmail.length() > 254 || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Ingrese un correo electronico valido (maximo 254 caracteres)");
+            etEmail.requestFocus();
             return;
         }
 
+        // 3\. Reglas de contraseña
+        if ("CREAR".equals(modo)) {
+            if (contrasena.isEmpty()) {
+                etContrasena.setError("La contraseña es obligatoria para un nuevo usuario");
+                etContrasena.requestFocus();
+                return;
+            }
+            if (contrasena.length() < 8) {
+                etContrasena.setError("La contraseña debe contener al menos 8 caracteres");
+                etContrasena.requestFocus();
+                return;
+            }
+        } else if (!contrasena.isEmpty() && contrasena.length() < 8) {
+            etContrasena.setError("Si modifica la contraseña, debe tener al menos 8 caracteres");
+            etContrasena.requestFocus();
+            return;
+        }
         if (listaRolesId.isEmpty() || spinnerRoles.getSelectedItemPosition() < 0) {
-            Toast.makeText(this, "Selecciona un tipo de perfil válido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Selecciona un tipo de perfil valido", Toast.LENGTH_SHORT).show();
             return;
         }
 
         int rolIdSeleccionado = listaRolesId.get(spinnerRoles.getSelectedItemPosition());
         SessionManager session = new SessionManager(this);
 
-        enviarUsuarioBackend(nombre, apellido, email, contrasena, rolIdSeleccionado, session.obtenerToken());
-    }
+        Usuario usuario = new Usuario();
+        usuario.setNombre(nombre);
+        usuario.setApellido(apellido);
+        usuario.setEmail(email);
+        usuario.setRol(rolIdSeleccionado);
+        if (!contrasena.isEmpty()) {
+            usuario.setContrasena(contrasena);
+        }
 
-    private void enviarUsuarioBackend(String nombre, String apellido, String email, String contrasena, int rolId, String token) {
-        new Thread(() -> {
-            try {
-                String urlStr = RetrofitClient.getBaseUrl() + "api/usuarios/";
-                String metodo = "POST";
-                if ("ACTUALIZAR".equals(modo)) {
-                    urlStr += usuarioId + "/";
-                    metodo = "PUT"; // O PATCH según prefiera tu backend
+        btnGuardar.setEnabled(false);
+        String token = session.obtenerHeaderAutorizacion();
+
+        Call<Usuario> call = "ACTUALIZAR".equals(modo)?
+                api.actualizarUsuario(token, usuarioId, usuario) :
+                api.registrarUsuario(usuario);
+
+        call.enqueue(new Callback<Usuario>() {
+            @Override
+            public void onResponse(Call<Usuario> call, Response<Usuario> response) {
+                btnGuardar.setEnabled(true);
+                if (response.isSuccessful()) {
+                    Toast.makeText(ABMUsuariosActivity.this, "Usuario guardado correctamente!", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(ABMUsuariosActivity.this, "Error al guardar (Codigo: " + response.code() + ")", Toast.LENGTH_LONG).show();
                 }
-
-                HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                conn.setRequestMethod(metodo);
-                conn.setRequestProperty("Content-Type", "application/json; utf-8");
-                conn.setRequestProperty("Authorization", "Bearer " + token);
-                conn.setDoOutput(true);
-
-                JSONObject jsonBody = new JSONObject();
-                jsonBody.put("nombre", nombre);
-                jsonBody.put("apellido", apellido);
-                jsonBody.put("email", email);
-                jsonBody.put("rol", rolId);
-
-                // Solo enviamos contraseña si el usuario escribió una nueva
-                if (!contrasena.isEmpty()) {
-                    jsonBody.put("contrasena", contrasena);
-                }
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    byte[] input = jsonBody.toString().getBytes("utf-8");
-                    os.write(input, 0, input.length);
-                }
-
-                int code = conn.getResponseCode();
-                runOnUiThread(() -> {
-                    if (code == 200 || code == 201) {
-                        Toast.makeText(this, "¡Usuario guardado correctamente!", Toast.LENGTH_SHORT).show();
-                        finish();
-                    } else {
-                        Toast.makeText(this, "Error al guardar (Código: " + code + ")", Toast.LENGTH_LONG).show();
-                    }
-                });
-                conn.disconnect();
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Error de red: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
-        }).start();
+            @Override
+            public void onFailure(Call<Usuario> call, Throwable t) {
+                btnGuardar.setEnabled(true);
+                Toast.makeText(ABMUsuariosActivity.this, "Error de red: comproba tu conexion", Toast.LENGTH_LONG).show();
+            }
+        });
     }
-
     private void obtenerRolesBackend() {
         SessionManager session = new SessionManager(this);
-        String token = session.obtenerToken();
-
-        new Thread(() -> {
-            try {
-                // Endpoint de roles que definiste en tus rutas de Django
-                HttpURLConnection conn = (HttpURLConnection) new URL(RetrofitClient.getBaseUrl() + "api/roles/").openConnection();
-                conn.setRequestMethod("GET");
-                if (token != null) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
-                }
-
-                if (conn.getResponseCode() == 200) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuilder sb = new StringBuilder();
-                    String linea;
-                    while ((linea = reader.readLine()) != null) sb.append(linea);
-                    reader.close();
-
-                    JSONArray roles = new JSONArray(sb.toString());
+        api.obtenerRoles(session.obtenerHeaderAutorizacion()).enqueue(new Callback<List<Map<String, Object>>>() {
+            @Override
+            public void onResponse(Call<List<Map<String, Object>>> call, Response<List<Map<String, Object>>> response) {
+                if (response.isSuccessful() && response.body() != null) {
                     listaRolesNombre.clear();
                     listaRolesId.clear();
-
-                    for (int i = 0; i < roles.length(); i++) {
-                        JSONObject rol = roles.getJSONObject(i);
-                        listaRolesNombre.add(rol.getString("nombre_rol"));
-                        listaRolesId.add(rol.getInt("id"));
+                    for (Map<String, Object> rol : response.body()) {
+                        String nombre = String.valueOf(rol.get("nombre_rol"));
+                        Number idNum = (Number) rol.get("id");
+                        if (idNum != null) {
+                            listaRolesNombre.add(nombre);
+                            listaRolesId.add(idNum.intValue());
+                        }
                     }
-
-                    runOnUiThread(() -> {
-                        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, listaRolesNombre);
-                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                        spinnerRoles.setAdapter(adapter);
-                    });
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(ABMUsuariosActivity.this,
+                        android.R.layout.simple_spinner_item, listaRolesNombre);
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    spinnerRoles.setAdapter(adapter);
                 }
-                conn.disconnect();
-            } catch (Exception e) {
-                e.printStackTrace();
             }
-        }).start();
+            @Override
+            public void onFailure(Call<List<Map<String, Object>>> call, Throwable t) {
+                Toast.makeText(ABMUsuariosActivity.this, "Error al cargar roles", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

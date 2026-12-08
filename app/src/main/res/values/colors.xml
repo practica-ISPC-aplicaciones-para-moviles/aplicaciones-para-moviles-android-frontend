@@ -2,30 +2,27 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
-    <!-- Paleta del proyecto -->
-    <color name="amarillo">#DFAE00</color>
-    <color name="celeste">#6ecbf5</color>
-    <color name="violeta">#9b6ef3</color>
-    <color name="naranja">#f08a4b</color>
-    <color name="verde1">#3d8a2e</color>
-    <color name="verde2">#61b045</color>
+    <color name="amarillo">#8A6500</color>
+    <color name="celeste">#0277BD</color>
+    <color name="violeta">#6A1B9A</color>
+    <color name="naranja">#D84315</color>
+    <color name="verde1">#2E6C23</color>
+    <color name="verde2">#3E8E25</color>
     <color name="fondo">#ECF0EB</color>
     <color name="salmon">#F4D3BB</color>
     <color name="violeta_pastel">#DECFFB</color>
-    <color name="verde_pastel">#cae5c1</color>
-    <color name="amarillo_pastel">#fae9af</color>
+    <color name="verde_pastel">#CAE5C1</color>
+    <color name="amarillo_pastel">#FAE9AF</color>
     <color name="celeste_pastel">#B7E5FA</color>
-    <color name="rojo_pastel">#F59087</color>
-    <color name="gris">#8c8f94</color>
+    <color name="rojo_pastel">#C62828</color>
+    <color name="gris">#595C60</color>
+    <color name="gris_badge_fondo">#4A4D52</color>
     <color name="gris_fondo_input">#EAF0E7</color>
     <color name="gris_borde_input">#C7D5BF</color>
-
-    <!-- Paleta a chequear -->
-    <color name="naranja_halo">#33F08A4B</color> <!-- naranja con transparencia, para el halo detrás del logo -->
-    <color name="fondo_splash">#1E1E2C</color>        <!-- Oscuro elegante -->
-    <color name="azul_primario">#2196F3</color>       <!-- Color para botones principales -->
-    <color name="azul_presionado">#1976D2</color>     <!-- Color al presionar -->
-    <color name="texto_principal">#334155</color>     <!-- Color de letra para titulos -->
+    <color name="naranja_halo">#33F08A4B</color>
+    <color name="fondo_splash">#1E1E2C</color>
+    <color name="azul_primario">#1565C0</color>
+    <color name="azul_presionado">#0D47A1</color>
+    <color name="texto_principal">#212B36</color>
 
 </resources>

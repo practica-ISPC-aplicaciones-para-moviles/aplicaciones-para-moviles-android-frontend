@@ -8,24 +8,25 @@
     android:background="@drawable/bg_splash_gradient"
     tools:context=".SplashActivity">
 
-    <!-- Halo naranja decorativo detrás del logo -->
+    <!-- Halo naranja decorativo detrás del logo --><!-- Halo naranja decorativo ignorado por la accesibilidad de TalkBack -->
     <View
         android:id="@+id/viewHalo"
         android:layout_width="220dp"
         android:layout_height="220dp"
         android:background="@drawable/bg_logo_halo"
         android:alpha="0"
+        android:importantForAccessibility="no"
         app:layout_constraintTop_toTopOf="@id/florapp_logo"
         app:layout_constraintBottom_toBottomOf="@id/florapp_logo"
         app:layout_constraintStart_toStartOf="@id/florapp_logo"
         app:layout_constraintEnd_toEndOf="@id/florapp_logo" />
 
-    <!-- Logo centrado -->
+    <!-- Logo centrado --><!-- Logo principal accesible -->
     <ImageView
         android:id="@+id/florapp_logo"
         android:layout_width="150dp"
         android:layout_height="150dp"
-        android:contentDescription="@string/app_name"
+        android:contentDescription="Logotipo oficial de FlorApp Movil"
         android:scaleType="fitCenter"
         android:src="@drawable/florapp_logo"
         android:alpha="0"
@@ -45,6 +46,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:alpha="0"
+        android:contentDescription="FlorApp"
         app:layout_constraintTop_toBottomOf="@id/florapp_logo"
         app:layout_constraintBottom_toTopOf="@id/txtTagline"
         app:layout_constraintStart_toStartOf="parent"
@@ -56,18 +58,20 @@
             android:layout_height="wrap_content"
             android:text="Flor"
             android:fontFamily="@font/fredoka_bold"
-            android:textColor="@color/verde_pastel"
+            android:textColor="@color/white"
             android:textSize="32sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="App"
             android:fontFamily="@font/fredoka_bold"
-            android:textColor="@color/verde_pastel"
+            android:textColor="@color/white"
             android:textSize="32sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:importantForAccessibility="no"/>
     </LinearLayout>
 
     <!-- Nuevo subtítulo con la fuente Fredoka Bold en blanco y centrado en dos líneas -->
@@ -96,6 +100,7 @@
         android:layout_height="wrap_content"
         android:alpha="0"
         android:indeterminateTint="@color/naranja"
+        android:contentDescription="Cargando contenido..."
         app:layout_constraintTop_toBottomOf="@id/txtTagline"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

@@ -2,11 +2,10 @@ package com.ispc.florappmovil;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
-import android.util.Patterns;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,17 +13,23 @@ import com.ispc.florappmovil.api.FlorAppApi;
 import com.ispc.florappmovil.api.RetrofitClient;
 import com.ispc.florappmovil.models.Usuario;
 
+import java.util.regex.Pattern;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class ProfileActivity extends AppCompatActivity {
+    // Regla de nombre/apellido: solo letras, acentos y espacios (entre 2 y 100 caracteres)
+    private static final Pattern PATRON_NOMBRE = Pattern.compile("^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{2,100}$");
 
+    // Regla de respaldo estándar para emails
+
+    private static final Pattern PATRON_EMAIL = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private EditText etNombre;
     private EditText etApellido;
     private EditText etEmail;
     private Button btnModificar;
-
     private SessionManager sesion;
     private FlorAppApi api;
 
@@ -89,21 +94,57 @@ public class ProfileActivity extends AppCompatActivity {
 
     // PUT /api/usuarios/{id}/ : guarda los cambios del perfil
     private void actualizarPerfil() {
+        // Limpiamos errores visuales previos
+        etNombre.setError(null);
+        etApellido.setError(null);
+        etEmail.setError(null);
+
+        // Limpieza de espacios en blanco anti-blancos (remediando TC-GP-04)
         String nombre = etNombre.getText().toString().trim();
         String apellido = etApellido.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
 
-        if (nombre.isEmpty() || apellido.isEmpty() || email.isEmpty()) {
-            Toast.makeText(this, "Por favor complete todos los campos", Toast.LENGTH_SHORT).show();
+        // Sanitización profunda: elimina espacios estándar, tabulaciones y espacios invisibles (\\u00A0 / \\u200B)
+        String email = etEmail.getText().toString().replaceAll("[\\s\\u00A0\\u200B]", "").trim();
+
+        // 1\. Restricciones para el campo NOMBRE
+        if (nombre.isEmpty()) {
+            etNombre.setError("El nombre no puede estar vacio");
+            etNombre.requestFocus();
             return;
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Ingrese un correo electrónico válido");
+        if (nombre.length() <2 || nombre.length() > 100 || !PATRON_NOMBRE.matcher(nombre).matches()) {
+            etNombre.setError("Nombre inválido: use entre 2 y 100 letras (sin números ni símbolos)");
+            etNombre.requestFocus();
+            return;
+        }
+
+        // 2\. Restricciones para el campo APELLIDO
+        if (apellido.isEmpty()) {
+            etApellido.setError("El apellido no puede estar vacio");
+            etApellido.requestFocus();
+            return;
+        }
+        if (apellido.length() < 2 || apellido.length() > 100 || !PATRON_NOMBRE.matcher(apellido).matches()) {
+            etApellido.setError("El apellido no puede ser menor a 2 caracteres ni superior a 100 caracteres");
+            etApellido.requestFocus();
+            return;
+        }
+
+        // 3\. Restricciones para el campo CORREO ELECTRÓNICO
+        if (email.isEmpty()) {
+            etEmail.setError("El correo no puede estar vacio");
+            etEmail.requestFocus();
+            return;
+        }
+        boolean formatoValido = Patterns.EMAIL_ADDRESS.matcher(email).matches() || PATRON_EMAIL.matcher(email).matches();
+        if (email.length() > 254 || !formatoValido) {
+            etEmail.setError("Ingrese un correo electrónico válido (max. 254 caracteres)");
             etEmail.requestFocus();
             return;
         }
 
-        btnModificar.setEnabled(false); // evita envíos dobles
+        // Bloqueamos el botón para evitar doble submit
+        btnModificar.setEnabled(false);
         Usuario datos = new Usuario(nombre, apellido, email);
 
         api.actualizarUsuario(sesion.obtenerHeaderAutorizacion(), sesion.obtenerUsuarioId(), datos)

@@ -13,8 +13,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class SplashActivity extends AppCompatActivity {
-
     private static final long MIN_SPLASH_TIME_MS = 5000;
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private Runnable splashRunnable;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -23,7 +24,9 @@ public class SplashActivity extends AppCompatActivity {
 
         animateWelcome();
 
-        new Handler(Looper.getMainLooper()).postDelayed(this::goToNextScreen, MIN_SPLASH_TIME_MS);
+        // Runnable controlado para evitar fugas de memoria si la Activity se destruye
+        splashRunnable = this::evaluarSesionYNavegar;
+        splashHandler.postDelayed(splashRunnable, MIN_SPLASH_TIME_MS);
     }
 
     private void animateWelcome() {
@@ -62,10 +65,34 @@ public class SplashActivity extends AppCompatActivity {
         fullSequence.start();
     }
 
-    private void goToNextScreen() {
-        Intent intent = new Intent(SplashActivity.this, IngresoActivity.class);
+    private void evaluarSesionYNavegar() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        SessionManager sessionManager = new SessionManager(this);
+        Intent intent;
+
+        // Comprobación de estado de autenticación en EncryptedSharedPreferences
+        if (sessionManager.haySesion()) {
+            // Usuario con token JWT activo -&gt; Ingreso directo a la Galería
+            intent = new Intent(SplashActivity.this, GaleriaActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        } else {
+            // Sin sesión previa -&gt; Pantalla de bienvenida / opciones de acceso
+            intent = new Intent(SplashActivity.this, IngresoActivity.class);
+        }
+
         startActivity(intent);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        finish();
+        finish(); // Garantiza la remoción de SplashActivity de la pila de navegación
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Cancela callbacks pendientes para prevenir memory leaks
+        if (splashHandler != null && splashRunnable != null) {
+            splashHandler.removeCallbacks(splashRunnable);
+        }
     }
 }
