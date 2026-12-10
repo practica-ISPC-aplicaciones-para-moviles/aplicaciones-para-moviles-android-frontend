@@ -2,7 +2,8 @@
 Este documento consolida la estrategia integral de aseguramiento de la calidad (QA) de **FlorApp Móvil**, alineada con el estándar **IEEE 830**, las directrices de **ISTQB** y las pautas de accesibilidad **WCAG 2.1 (Nivel AA)**. 
 
 --- 
-## Requisitos Previos del Entorno * **IDE:** Android Studio (Iguana 2023.2.1 o superior). 
+## Requisitos Previos del Entorno 
+* **IDE:** Android Studio (Iguana 2023.2.1 o superior). 
 * **JDK:** Versión 17 configurada en el proyecto (`Gradle JDK`). 
 * **Dispositivo de Prueba:** Emulador o teléfono físico (ej. Samsung Galaxy J7 / Android 8.0+) conectado por USB con 
 * **Depuración USB** habilitada. 
@@ -116,15 +117,17 @@ FlorAppMovil\reportes\reporte-seguridad-florapp.html
 La totalidad de los casos de prueba manuales de caja negra, pruebas exploratorias, pruebas de resiliencia ante cortes de red (`TC-NET-ERR-01`) y validaciones defensivas de formularios están vinculados uno a uno con los requisitos funcionales del estándar **IEEE 830**:
 
 * **Planilla Oficial:** 
-* [Matriz de Trazabilidad y Casos de Prueba QA — FlorApp](https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fdocs.google.com%2Fspreadsheets%2Fd%2F149s7t0FSNicdBmSMZw66QXke1f7svicE%2Fedit%3Fusp%3Dsharing%26ouid%3D101996099339104488006%26rtpof%3Dtrue%26sd%3Dtrue)
+* [Matriz de Trazabilidad y Casos de Prueba QA — FlorApp](https://docs.google.com/spreadsheets/d/1QFcWaQ9GHkIbHVMBObtZgB1HdLWV78gz/edit?usp=sharing&ouid=101996099339104488006&rtpof=true&sd=true)
 * **Pestañas disponibles:**
     1. `QA Test Cases`: Especificación formal (Precondición, Pasos, Datos, Resultado Esperado y Obtenido).
     2. `Trazabilidad`: Mapeo Requisito IEEE 830 ↔ Caso de Prueba ↔ Activity Android ↔ Endpoint Django.
     3. `Resumen`: Métricas automáticas consolidadas.
 
 
-## 5. Resumen del Estado de Calidad (Post-Remediación) | Métrica | Valor | Observación | 
-| :--- | :---: | :--- | 
+## 5. Resumen del Estado de Calidad (Post-Remediación)
+
+| Métrica | Valor | Observación |
+| :--- | :---: | :--- |
 | **Casos Totales Diseñados** | **63** | 58 casos base depurados + 5 casos nuevos de ABM y Resiliencia. | 
 | **Casos Ejecutados** | **63** | 100% del alcance planificado. | 
 | **Casos Aprobados (Pass)** | **63** | Cero defectos bloqueantes, críticos o altos pendientes. | 
@@ -132,9 +135,10 @@ La totalidad de los casos de prueba manuales de caja negra, pruebas exploratoria
 | **Tasa de Éxito (% Pass)** | **100%** | Sobre la totalidad de casos ejecutados. | 
 | **Cobertura de Requisitos (IEEE 830)** | **100%** | Los 11 requisitos funcionales y 5 no funcionales están validados. |
 
-### Desglose de Cobertura por Módulo 
-| Módulo                                                     | Diseñados | Ejecutados | Pass | Fail | % Cobertura  | |
-|:---| :---: | :---: | :---: | :---: |:------------:| 
+### Desglose de Cobertura por Módulo
+
+| Módulo | Diseñados | Ejecutados | Pass | Fail | % Cobertura |
+| :--- | :---: | :---: | :---: | :---: | :---: |
 | **Splash / Bienvenida** (`REQ-01`) | 4 | 4 | 4 | 0 | **100%** | 
 | **Login** (`REQ-02`) | 5 | 5 | 5 | 0 | **100%** | 
 | **Registro** (`REQ-03`) | 7 | 7 | 7 | 0 | **100%** | 
@@ -147,4 +151,4 @@ La totalidad de los casos de prueba manuales de caja negra, pruebas exploratoria
 | **Accesibilidad / UI** (`REQNF-01`) | 6 | 6 | 6 | 0 | **100%** | 
 | **Red / Resiliencia** (`REQNF-03`) | 1 | 1 | 1 | 0 | **100%** | 
 | **Seguridad / RBAC / IDOR** (`REQNF-05`) | 10 | 10 | 10 | 0 | **100%** | 
-| **TOTAL GENERAL** | **64** | **64** | **64** | **0** | **100%** |
+| **TOTAL GENERAL** | **63** | **63** | **63** | **0** | **100%** |
